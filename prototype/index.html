@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <title>力训</title>
+    <link rel="stylesheet" href="styles.css?v=20260615-clean-flow" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="phone-frame" aria-label="力训">
+        <header class="app-header">
+          <div>
+            <p>AI 私教</p>
+            <h1>力训</h1>
+          </div>
+          <button class="small-button" type="button" data-session-login id="session-entry">微信登录</button>
+        </header>
+
+        <section class="screen active" data-screen="plan">
+          <div class="flow-steps" aria-label="计划流程">
+            <span class="active">1 选择</span>
+            <span id="step-review">2 确认</span>
+            <span id="step-train">3 训练</span>
+          </div>
+
+          <section class="module-grid-nav" aria-label="生成计划二级导航">
+            <article class="service-board">
+              <div class="service-head">
+                <p class="label">计划服务</p>
+                <h2>生成、确认与执行</h2>
+              </div>
+              <div class="service-grid">
+                <button class="service-item" type="button" data-section-target="#plan-generate-panel">
+                  <span class="service-icon plan-icon" aria-hidden="true"></span>
+                  <strong>快速生成</strong>
+                  <small>目标 / 时长</small>
+                </button>
+                <button class="service-item" type="button" data-section-target="#plan-review-panel">
+                  <span class="service-icon checklist-icon" aria-hidden="true"></span>
+                  <strong>今日清单</strong>
+                  <small>替换 / 确认</small>
+                </button>
+                <button class="service-item" type="button" data-section-target="#plan-execute-panel">
+                  <span class="service-icon train-icon" aria-hidden="true"></span>
+                  <strong>今日计划</strong>
+                  <small>确认后执行</small>
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <section class="hero-panel">
+            <p class="label">AI 私教今日计划</p>
+            <h2>1 分钟生成今天可练的方案</h2>
+            <p>根据身体数据、可用器械和今日状态，快速生成一份能直接执行的训练清单。</p>
+          </section>
+
+          <section class="membership-strip" id="plan-membership-strip"></section>
+
+          <section class="recommend-panel" id="daily-recommendation">
+            <div>
+              <p class="label">新手推荐</p>
+              <h2>先完善身体数据</h2>
+              <p>填写身高、体重、目标和训练经验后，系统会每天给出更适合新手的训练方向。</p>
+            </div>
+            <button class="ghost-button" type="button" data-jump="profile">填写档案</button>
+          </section>
+
+          <details class="section-panel plan-section-panel" id="plan-generate-panel" open>
+            <summary class="section-panel-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">快速生成</p>
+                  <h2>今日计划条件</h2>
+                </div>
+                <small>常用</small>
+              </div>
+            </summary>
+            <form class="plan-builder" id="plan-form">
+              <fieldset>
+                <legend>训练部位</legend>
+                <div class="choice-grid" id="muscle-choices"></div>
+              </fieldset>
+
+              <fieldset>
+                <legend>今日器械偏好</legend>
+                <div class="preference-row" id="today-equipment-preferences">
+                  <button type="button" class="preference-chip active" data-equipment-preference="any">不限</button>
+                  <button type="button" class="preference-chip" data-equipment-preference="stable">固定/插片优先</button>
+                  <button type="button" class="preference-chip" data-equipment-preference="no-free-weight">避开自由重量</button>
+                  <button type="button" class="preference-chip" data-equipment-preference="bodyweight">只用自重</button>
+                </div>
+              </fieldset>
+
+              <div class="form-grid">
+                <label>
+                  训练目标
+                  <select name="goal">
+                    <option value="增肌">增肌</option>
+                    <option value="新手入门">新手入门</option>
+                    <option value="塑形">塑形</option>
+                    <option value="力量">力量</option>
+                  </select>
+                </label>
+                <label>
+                  训练时长
+                  <select name="duration">
+                    <option value="30">30 分钟</option>
+                    <option value="45">45 分钟</option>
+                    <option value="60" selected>60 分钟</option>
+                  </select>
+                </label>
+                <label>
+                  今日状态
+                  <select name="readiness">
+                    <option value="normal" selected>状态正常</option>
+                    <option value="tired">有点疲劳</option>
+                    <option value="rush">时间紧</option>
+                    <option value="push">想加量</option>
+                  </select>
+                </label>
+                <label>
+                  训练分化
+                  <select name="split">
+                    <option value="system" selected>系统推荐</option>
+                    <option value="split_3">三分化</option>
+                    <option value="split_4">四分化</option>
+                    <option value="split_5">五分化</option>
+                  </select>
+                </label>
+              </div>
+
+              <button class="primary-button" type="submit" disabled>准备动作库...</button>
+            </form>
+          </details>
+
+          <details class="section-panel plan-section-panel" id="plan-review-panel" hidden>
+            <summary class="section-panel-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">今日清单</p>
+                  <h2>确认前编辑</h2>
+                </div>
+                <small>生成后</small>
+              </div>
+            </summary>
+            <section class="review-panel" id="review-panel" hidden>
+              <div class="section-head">
+                <div>
+                  <p class="label">待确认</p>
+                  <h2>今日训练方案</h2>
+                </div>
+                <button class="ghost-button" type="button" id="edit-plan">重新选择</button>
+              </div>
+              <div id="plan-summary"></div>
+              <div class="review-actions">
+                <button class="ghost-button" type="button" data-jump="library" data-library-context="plan">去动作库添加</button>
+                <button class="primary-button" type="button" id="confirm-plan">确认并进入今日计划</button>
+              </div>
+            </section>
+
+            <section class="plan-edit-panel" id="plan-edit-panel" hidden>
+              <div>
+                <p class="label">动作清单编辑</p>
+                <h3>从动作库加动作</h3>
+              </div>
+              <button class="ghost-button" type="button" data-jump="library" data-library-context="plan">去动作库添加</button>
+            </section>
+          </details>
+
+          <details class="section-panel plan-section-panel" id="plan-execute-panel" hidden>
+            <summary class="section-panel-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">今日计划</p>
+                  <h2>训练执行</h2>
+                </div>
+                <small>确认后</small>
+              </div>
+            </summary>
+            <section class="active-plan" id="active-plan" hidden>
+              <div class="section-head">
+                <div>
+                  <p class="label">已确认</p>
+                  <h2>按顺序完成动作</h2>
+                </div>
+                <button class="ghost-button" type="button" id="reset-plan">换计划</button>
+              </div>
+              <div id="active-plan-list"></div>
+              <div class="review-actions">
+                <button class="ghost-button" type="button" data-jump="library" data-library-context="plan">从动作库加动作</button>
+              </div>
+            </section>
+          </details>
+        </section>
+
+        <section class="screen" data-screen="library">
+          <section class="exercise-workbench">
+            <header class="workbench-head">
+              <div>
+                <p class="label">动作库</p>
+                <h2><span id="library-muscle-title">全部</span> · <span id="library-equipment-title">我的健身房器械</span></h2>
+              </div>
+              <div class="library-cart">
+                <span id="library-count">0 个动作</span>
+                <button class="ghost-button" type="button" data-jump="plan">清单 <b id="cart-count">0</b></button>
+              </div>
+            </header>
+
+            <section class="library-quick-nav" aria-label="动作库快捷筛选">
+              <button type="button" data-section-target="#library-search">搜索</button>
+              <button type="button" data-section-target="#library-equipment-filter">器械</button>
+              <button type="button" data-section-target="#library-list">动作</button>
+            </section>
+
+            <section class="library-search-panel">
+              <label for="library-search">搜索动作</label>
+              <input id="library-search" type="search" placeholder="搜索卧推、哑铃、背阔、划船..." autocomplete="off" />
+            </section>
+
+            <section class="equipment-filter-panel">
+              <div class="filter-title">
+                <p class="label">器械</p>
+                <span>我的健身房</span>
+              </div>
+              <div class="equipment-dock" id="library-equipment-filter" aria-label="器械选择"></div>
+            </section>
+
+            <div class="workbench-main">
+              <aside class="muscle-rail" aria-label="肌群选择">
+                <div class="filter-title compact">
+                  <p class="label">肌群</p>
+                </div>
+                <div id="library-muscle-filter"></div>
+              </aside>
+              <div class="exercise-stage">
+                <div class="filter-title compact">
+                  <p class="label" id="library-result-title">动作</p>
+                  <span id="library-page-status">已展示 0 / 共 0 个动作</span>
+                </div>
+                <div class="exercise-list" id="library-list"></div>
+                <button class="ghost-button library-load-more" type="button" id="library-load-more" data-load-more-library hidden>加载更多</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="detail">
+          <button class="back-button" type="button" id="detail-back">返回计划</button>
+          <article class="detail-card" id="detail-card"></article>
+        </section>
+
+        <section class="screen" data-screen="log">
+          <section class="record-flow-panel">
+            <p class="label">训练记录</p>
+            <h2>今日计划执行台</h2>
+            <div class="record-flow-steps">
+              <span>今日计划</span>
+              <span>完成情况</span>
+              <span>一键归档</span>
+            </div>
+          </section>
+          <section class="module-grid-nav" aria-label="记录二级导航">
+            <article class="service-board">
+              <div class="service-head">
+                <p class="label">记录服务</p>
+                <h2>执行、历史与总结</h2>
+              </div>
+              <div class="service-grid">
+                <button class="service-item" type="button" data-subpage-target="#execution-list" data-subpage-title="今日执行" data-subpage-eyebrow="训练记录">
+                  <span class="service-icon train-icon" aria-hidden="true"></span>
+                  <strong>今日执行</strong>
+                </button>
+                <button class="service-item" type="button" data-subpage-target="#history-list" data-subpage-title="历史训练" data-subpage-eyebrow="训练记录">
+                  <span class="service-icon history-icon" aria-hidden="true"></span>
+                  <strong>历史训练</strong>
+                </button>
+                <button class="service-item" type="button" data-jump="profile" data-profile-open="training-calendar">
+                  <span class="service-icon calendar-icon" aria-hidden="true"></span>
+                  <strong>周月总结</strong>
+                </button>
+              </div>
+            </article>
+          </section>
+          <section class="execution-list" id="execution-list"></section>
+          <div class="section-head history-head">
+            <div>
+              <p class="label">历史记录</p>
+              <h2>训练日归档</h2>
+            </div>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </section>
+
+        <section class="screen" data-screen="profile">
+          <section class="profile-panel body-figure-panel" id="body-figure-card" role="button" tabindex="0" aria-label="打开身体记录"></section>
+
+          <section class="profile-module-nav module-grid-nav" aria-label="个人中心二级导航">
+            <article class="service-board">
+              <div class="service-head">
+                <p class="label">身体管理</p>
+                <h2>体型、档案与体测</h2>
+              </div>
+              <div class="service-grid">
+                <button class="service-item" type="button" data-profile-open="body-assessment">
+                  <span class="service-icon body-icon" aria-hidden="true"></span>
+                  <strong>体型判定</strong>
+                  <small>BMI / 腰高比</small>
+                </button>
+                <button class="service-item" type="button" data-profile-open="body-settings">
+                  <span class="service-icon profile-icon" aria-hidden="true"></span>
+                  <strong>身体档案</strong>
+                  <small>身高体重</small>
+                </button>
+                <button class="service-item" type="button" data-profile-open="body-records">
+                  <span class="service-icon report-icon" aria-hidden="true"></span>
+                  <strong>体测报告</strong>
+                  <small id="body-records-nav-count">0 份</small>
+                </button>
+              </div>
+            </article>
+
+            <article class="service-board">
+              <div class="service-head">
+                <p class="label">训练服务</p>
+                <h2>饮食、轨迹与器械</h2>
+              </div>
+              <div class="service-grid">
+                <button class="service-item" type="button" data-profile-open="diet-log">
+                  <span class="service-icon diet-icon" aria-hidden="true"></span>
+                  <strong>饮食记录</strong>
+                  <small>按天回看</small>
+                </button>
+                <button class="service-item" type="button" data-profile-open="training-calendar">
+                  <span class="service-icon calendar-icon" aria-hidden="true"></span>
+                  <strong>训练轨迹</strong>
+                  <small>日历 / 总结</small>
+                </button>
+                <button class="service-item" type="button" data-profile-open="gym-profile">
+                  <span class="service-icon equipment-icon" aria-hidden="true"></span>
+                  <strong>我的健身房</strong>
+                  <small>可用器械</small>
+                </button>
+              </div>
+            </article>
+          </section>
+          <details class="profile-module-panel" id="body-assessment-panel">
+            <summary class="profile-module-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">身体评估</p>
+                  <h2>体型判定与节段分析</h2>
+                </div>
+                <small class="details-state" aria-hidden="true"></small>
+              </div>
+            </summary>
+            <div class="profile-module-body">
+              <section class="body-type-card" id="body-type-card"></section>
+              <section class="segment-analysis-card" id="segment-analysis-card"></section>
+              <section class="body-result" id="body-result"></section>
+            </div>
+          </details>
+
+          <details class="profile-module-panel" id="profile-basic-panel">
+            <summary class="profile-module-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">个人资料</p>
+                  <h2>档案、会员与器械</h2>
+                </div>
+                <small class="details-state" aria-hidden="true"></small>
+              </div>
+            </summary>
+            <div class="profile-module-body">
+              <section class="account-panel" id="account-panel"></section>
+
+              <section class="profile-dashboard" aria-label="个人数据总览">
+                <article class="profile-section" id="profile-identity-card"></article>
+                <article class="profile-section" id="body-metrics-card"></article>
+                <article class="profile-section" id="trained-equipment-card"></article>
+              </section>
+
+              <details class="settings-panel" id="body-settings">
+                <summary>编辑个人与身体数据</summary>
+                <form class="body-form" id="body-form">
+                  <label>昵称<input name="nickname" type="text" maxlength="18" value="力训用户" /></label>
+
+                  <div class="form-grid">
+                    <label>
+                      性别
+                      <select name="sex">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                        <option value="不填写">不填写</option>
+                      </select>
+                    </label>
+                    <label>年龄<input name="age" type="number" min="12" max="80" value="28" /></label>
+                    <label>身高 cm<input name="height" type="number" min="120" max="230" value="175" /></label>
+                    <label>体重 kg<input name="weight" type="number" min="30" max="200" value="70" /></label>
+                    <label>腰围 cm<input name="waist" type="number" min="40" max="180" step="0.1" value="82" /></label>
+                    <label>体脂率 %<input name="bodyFatRate" type="number" min="3" max="60" step="0.1" value="18" /></label>
+                    <label>肌肉量 kg<input name="muscleMass" type="number" min="15" max="100" step="0.1" value="32" /></label>
+                  </div>
+
+                  <div class="form-grid">
+                    <label>
+                      训练经验
+                      <select name="experience">
+                        <option value="beginner_0_1">0-1 年</option>
+                        <option value="foundation_1_2">1-2 年</option>
+                        <option value="intermediate_2_5">2-5 年</option>
+                        <option value="advanced_5_10">5-10 年</option>
+                        <option value="expert_10_plus">10 年以上</option>
+                      </select>
+                    </label>
+                    <label>
+                      每周可练
+                      <select name="frequency">
+                        <option value="2">2 天</option>
+                        <option value="3" selected>3 天</option>
+                        <option value="4">4 天</option>
+                      </select>
+                    </label>
+                    <label>
+                      单次时长
+                      <select name="duration">
+                        <option value="30">30 分钟</option>
+                        <option value="45">45 分钟</option>
+                        <option value="60" selected>60 分钟</option>
+                      </select>
+                    </label>
+                    <label>
+                      主要目标
+                      <select name="goal">
+                        <option value="新手入门">新手入门</option>
+                        <option value="减脂塑形">减脂塑形</option>
+                        <option value="增肌">增肌</option>
+                        <option value="提升体能">提升体能</option>
+                      </select>
+                    </label>
+                    <label>
+                      训练分化
+                      <select name="splitPreference">
+                        <option value="system" selected>系统推荐</option>
+                        <option value="split_3">三分化</option>
+                        <option value="split_4">四分化</option>
+                        <option value="split_5">五分化</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <label>
+                    首选器械
+                    <select name="preferredEquipment" id="preferred-equipment"></select>
+                  </label>
+
+                  <div class="form-actions">
+                    <button class="primary-button" type="submit">保存身体档案</button>
+                    <button class="ghost-button" type="button" id="skip-profile-onboarding">跳过档案，用基础推荐</button>
+                  </div>
+                </form>
+              </details>
+
+              <details class="gym-panel" id="gym-profile-panel">
+                <summary class="gym-panel-summary">
+                  <div class="section-head">
+                    <div>
+                      <p class="label">我的健身房</p>
+                      <h2>可用器械</h2>
+                    </div>
+                    <small id="gym-profile-summary">未保存</small>
+                  </div>
+                </summary>
+                <div class="gym-panel-body">
+                  <div class="equipment-list gym-equipment-list" id="gym-equipment-choices"></div>
+                  <button class="primary-button" type="button" id="save-gym-profile">保存可用器械</button>
+                </div>
+              </details>
+            </div>
+          </details>
+
+          <details class="body-records-panel" id="body-records-panel">
+            <summary class="body-records-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">身体记录</p>
+                  <h2>体测报告</h2>
+                </div>
+                <small id="body-records-summary-count">0 份</small>
+              </div>
+            </summary>
+            <div class="body-records-body">
+              <form class="body-report-form" id="body-report-form">
+                <div class="form-grid">
+                  <label>体测日期<input name="date" type="date" /></label>
+                  <label>体重 kg<input name="weight" type="number" min="30" max="200" step="0.1" value="70" /></label>
+                  <label>腰围 cm<input name="waist" type="number" min="40" max="180" step="0.1" value="82" /></label>
+                  <label>体脂率 %<input name="bodyFatRate" type="number" min="3" max="60" step="0.1" value="18" /></label>
+                  <label>肌肉量 kg<input name="muscleMass" type="number" min="15" max="100" step="0.1" value="32" /></label>
+                  <label>内脏脂肪指数<input name="visceralFat" type="number" min="1" max="30" step="0.1" value="8" /></label>
+                  <label>体测分数<input name="bodyScore" type="number" min="0" max="100" value="78" /></label>
+                </div>
+                <label>备注<input name="note" type="text" maxlength="40" placeholder="例如 第一次体测、减脂第 2 周" /></label>
+                <button class="primary-button" type="submit">保存体测报告</button>
+              </form>
+              <div class="body-report-list" id="body-report-list"></div>
+            </div>
+          </details>
+
+          <details class="diet-log-panel" id="diet-log-panel">
+            <summary class="diet-log-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">饮食记录</p>
+                  <h2>今日饮食</h2>
+                </div>
+                <small>今日</small>
+              </div>
+            </summary>
+            <div class="diet-log-body">
+              <form class="diet-log-form" id="diet-log-form">
+                <div class="form-grid">
+                  <label>日期<input name="date" type="date" /></label>
+                  <label>
+                    餐次
+                    <select name="meal">
+                      <option value="早餐">早餐</option>
+                      <option value="午餐">午餐</option>
+                      <option value="晚餐">晚餐</option>
+                      <option value="加餐">加餐</option>
+                    </select>
+                  </label>
+                </div>
+                <label>内容<input name="content" type="text" maxlength="48" placeholder="例如 鸡胸肉饭、酸奶、水果" /></label>
+                <div class="form-grid">
+                  <label>热量 kcal<input name="calories" type="number" min="0" max="5000" value="0" /></label>
+                  <label>蛋白质 g<input name="protein" type="number" min="0" max="300" value="0" /></label>
+                  <label>碳水 g<input name="carbs" type="number" min="0" max="800" value="0" /></label>
+                  <label>脂肪 g<input name="fat" type="number" min="0" max="300" value="0" /></label>
+                  <label>饮水 ml<input name="water" type="number" min="0" max="5000" step="50" value="0" /></label>
+                  <label>备注<input name="note" type="text" maxlength="32" placeholder="可选" /></label>
+                </div>
+                <button class="primary-button" type="submit">保存饮食记录</button>
+                <p class="diet-storage-note">可在日历回看。</p>
+              </form>
+              <div class="diet-log-list" id="diet-log-list"></div>
+            </div>
+          </details>
+          <details class="profile-module-panel training-calendar-panel" id="training-calendar-panel">
+            <summary class="profile-module-summary">
+              <div class="section-head">
+                <div>
+                  <p class="label">训练轨迹</p>
+                  <h2>日历、周月总结</h2>
+                </div>
+                <small class="details-state" aria-hidden="true"></small>
+              </div>
+            </summary>
+            <div class="profile-module-body">
+              <section class="stats-strip" id="profile-stats"></section>
+              <section class="calendar-panel">
+                <div class="section-head">
+                  <div>
+                    <p class="label">训练回溯</p>
+                    <h2 id="calendar-title">2026 年 5 月</h2>
+                  </div>
+                  <div class="month-actions">
+                    <button class="ghost-button" type="button" id="prev-month">上月</button>
+                    <button class="ghost-button" type="button" id="next-month">下月</button>
+                  </div>
+                </div>
+                <div class="weekday-row">
+                  <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+              </section>
+
+              <section class="day-panel">
+                <div class="section-head">
+                  <div>
+                    <p class="label">选中日期明细</p>
+                    <h2 id="selected-day-title">选择日期</h2>
+                  </div>
+                </div>
+                <div id="selected-day-list"></div>
+              </section>
+
+              <section class="summary-panel">
+                <details class="summary-card">
+                  <summary class="summary-card-trigger">
+                    <span>
+                      <span class="label" id="week-summary-label">所选周</span>
+                      <strong id="week-summary-title">暂无训练计划或记录</strong>
+                    </span>
+                    <small>查看</small>
+                  </summary>
+                  <div class="summary-card-body" id="week-summary"></div>
+                </details>
+                <details class="summary-card">
+                  <summary class="summary-card-trigger">
+                    <span>
+                      <span class="label" id="month-summary-label">所选月</span>
+                      <strong id="month-summary-title">暂无训练计划或记录</strong>
+                    </span>
+                    <small>查看</small>
+                  </summary>
+                  <div class="summary-card-body" id="month-summary"></div>
+                </details>
+              </section>
+            </div>
+          </details>
+        </section>
+
+        <nav class="tabbar" aria-label="底部导航">
+          <button class="tab" type="button" data-jump="library">动作库</button>
+          <button class="tab active" type="button" data-jump="plan">生成计划</button>
+          <button class="tab" type="button" data-jump="log">记录</button>
+          <button class="tab" type="button" data-jump="profile">个人中心</button>
+        </nav>
+        <section class="subpage-layer" id="subpage-layer" hidden>
+          <article class="subpage-card" role="dialog" aria-modal="true" aria-labelledby="subpage-title">
+            <header class="subpage-header">
+              <button class="back-button subpage-back" type="button" data-close-subpage>返回</button>
+              <div>
+                <p class="label" id="subpage-eyebrow">详情</p>
+                <h2 id="subpage-title">二级页面</h2>
+              </div>
+            </header>
+            <div class="subpage-content" id="subpage-content"></div>
+          </article>
+        </section>
+        <section class="wechat-login-sheet" id="wechat-login-sheet" hidden>
+          <div class="wechat-login-card">
+            <div>
+              <p class="label">微信授权</p>
+              <h2>登录力训</h2>
+              <p>授权后保存训练计划、体测和饮食记录。</p>
+            </div>
+            <div class="wechat-auth-steps" aria-label="登录步骤">
+              <span class="active">授权登录</span>
+              <span>绑定手机号</span>
+              <span>保存完成</span>
+            </div>
+            <div class="wechat-login-actions">
+              <button class="primary-button" type="button" id="wechat-login-confirm">微信授权登录</button>
+              <button class="ghost-button" type="button" id="wechat-phone-bind">授权并绑定手机号</button>
+              <button class="ghost-button" type="button" id="wechat-login-cancel">暂不登录</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="app.js?v=20260615-clean-flow"></script>
+  </body>
+</html>

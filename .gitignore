@@ -1,0 +1,50 @@
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+.cache/
+-Context
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+coverage/
+.parcel-cache/
+.vite/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+
+# Mini program outputs
+miniprogram_npm/
+unpackage/
+project.private.config.json
+sitemap*.json
+
+# Local prototypes
+prototype/screenshots/
+test-results/
+playwright-report/
+.playwright/
+
+# Python helper cache
+__pycache__/
+*.py[cod]
+.pytest_cache/

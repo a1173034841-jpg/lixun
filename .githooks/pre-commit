@@ -1,0 +1,3 @@
+#!/bin/sh
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/sync-agent-docs.ps1
+git add docs/agent-instructions.md AGENTS.md CLAUDE.md

@@ -1,0 +1,35 @@
+﻿{
+    "version":  1,
+    "skills":  {
+                   "frontend-design":  {
+                                           "source":  "global-copy",
+                                           "sourceType":  "local",
+                                           "skillPath":  ".agents/skills/frontend-design/SKILL.md",
+                                           "computedHash":  "70044bbc8e4c21d23b8c8b864956aa1515c1c6cb2f9df14148dbb8c4af6187e5"
+                                       },
+                   "planning-with-files":  {
+                                               "source":  "global-copy",
+                                               "sourceType":  "local",
+                                               "skillPath":  ".agents/skills/planning-with-files/SKILL.md",
+                                               "computedHash":  "a3adb1bcef9c68a19b9b997980d56eeb0c9c1c1254b1c22108937f4a5d3c46d6"
+                                           },
+                   "ui-ux-pro-max":  {
+                                         "source":  "global-copy",
+                                         "sourceType":  "local",
+                                         "skillPath":  ".agents/skills/ui-ux-pro-max/SKILL.md",
+                                         "computedHash":  "4d89e171a3edc39386ce5df27d4ff1446fc20c2dd41702154c93b5535d4cac31"
+                                     },
+                   "vercel-react-native-skills":  {
+                                                      "source":  "global-copy",
+                                                      "sourceType":  "local",
+                                                      "skillPath":  ".agents/skills/vercel-react-native-skills/SKILL.md",
+                                                      "computedHash":  "4012750a5ccbe064ca04af3835d5d1b011979d2d09d9b6df1c8128fac58e0a66"
+                                                  },
+                   "web-design-guidelines":  {
+                                                 "source":  "global-copy",
+                                                 "sourceType":  "local",
+                                                 "skillPath":  ".agents/skills/web-design-guidelines/SKILL.md",
+                                                 "computedHash":  "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
+                                             }
+               }
+}
